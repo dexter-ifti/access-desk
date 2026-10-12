@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Access Desk — Workspace Offboarding</title>
+  <style>
+    :root {
+      --paper: #eef0eb;
+      --paper-deep: #dfe4de;
+      --ink: #171917;
+      --muted: #5b625b;
+      --rule: #d5cec1;
+      --vermilion: #b8472f;
+      --vermilion-dark: #8e3425;
+      --amber: #9b671c;
+      --green: #28725c;
+      --white: #fbfcf9;
+      --shadow: 0 18px 40px rgba(36, 31, 23, .08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--paper-deep); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid rgba(184, 71, 47, .42); outline-offset: 3px; }
+    ::selection { background: #f0c9bc; color: var(--ink); }
+
+    .app-shell { min-height: 100vh; display: block; }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; padding: 28px 20px 22px;
+      border-right: 1px solid var(--rule); background: #e7ebe5; display: flex; flex-direction: column;
+    }
+    .brand { display: flex; gap: 12px; align-items: center; margin: 0 10px 48px; }
+    .brand-mark { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--ink); color: var(--vermilion); }
+    .brand-mark svg { width: 18px; height: 18px; }
+    .brand-name { font: 700 15px/1.1 Georgia, serif; letter-spacing: -.02em; }
+    .brand-sub { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .14em; margin-top: 4px; }
+    .nav-label { margin: 0 12px 10px; color: var(--muted); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+    .nav { display: grid; gap: 4px; }
+    .nav button { border: 0; background: transparent; color: #505149; text-align: left; padding: 11px 12px; border-radius: 9px; display: flex; gap: 11px; align-items: center; font-size: 13px; }
+    .nav button:hover { color: var(--ink); background: rgba(255, 253, 248, .65); }
+    .nav button.active { color: var(--ink); background: var(--white); box-shadow: 0 1px 0 rgba(0,0,0,.04); font-weight: 700; }
+    .nav button.active svg { color: var(--vermilion); }
+    .nav svg { width: 16px; height: 16px; color: #85847a; stroke-width: 1.7; }
+    .sidebar-foot { margin-top: auto; border-top: 1px solid var(--rule); padding: 18px 10px 0; }
+    .operator { display: flex; gap: 10px; align-items: center; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+    .operator strong { display: block; font-size: 12px; }
+    .operator span { display: block; color: var(--muted); font-size: 12px; }
+
+    .main { min-width: 0; }
+    .topbar { height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 0 44px; border-bottom: 1px solid var(--rule); }
+    .crumb { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
+    .crumb strong { color: var(--ink); font-weight: 700; }
+    .top-actions { display: flex; align-items: center; gap: 14px; }
+    .quiet-button { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; color: var(--muted); font-size: 12px; }
+    .quiet-button:hover { color: var(--ink); }
+    .quiet-button svg { width: 16px; height: 16px; }
+    .admin-chip { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--rule); background: rgba(255,255,255,.42); border-radius: 999px; font-size: 12px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+    .content { max-width: 1440px; padding: 46px 44px 64px; margin: 0 auto; }
+    .intro { display: flex; justify-content: space-between; align-items: end; gap: 32px; margin-bottom: 36px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 10px; font: 500 clamp(32px, 4vw, 51px)/1.02 Georgia, serif; letter-spacing: -.045em; }
+    .intro p { max-width: 580px; margin-bottom: 0; color: var(--muted); font-size: 14px; }
+    .run-state { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 12px; color: var(--muted); }
+    .run-state span { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+    .work-grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(320px, .82fr); gap: 28px; align-items: start; }
+    .panel { background: rgba(255, 253, 248, .7); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .panel-head { padding: 24px 26px 18px; display: flex; justify-content: space-between; gap: 16px; align-items: start; }
+    h2 { margin-bottom: 6px; font: 600 22px/1.15 Georgia, serif; letter-spacing: -.025em; }
+    .panel-head p { margin: 0; color: var(--muted); font-size: 12px; }
+    .number { color: var(--muted); font: 500 28px/1 Georgia, serif; }
+
+    .scan-form { padding: 2px 26px 28px; }
+    .field-label { display: block; margin-bottom: 8px; color: #46473f; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .input-row { display: flex; gap: 10px; }
+    input[type=email], textarea { width: 100%; min-width: 0; border: 1px solid #bcb5a8; background: var(--white); border-radius: 8px; color: var(--ink); padding: 14px 15px; outline: none; }
+    textarea { min-height: 76px; resize: vertical; font: inherit; line-height: 1.45; }
+    input[type=email]:focus, textarea:focus { border-color: var(--vermilion); box-shadow: 0 0 0 3px rgba(184,71,47,.1); }
+    .primary { border: 1px solid var(--vermilion-dark); border-radius: 8px; background: var(--vermilion); color: #fff9f4; padding: 0 18px; min-height: 48px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .primary:hover { background: var(--vermilion-dark); }
+    .primary:disabled { opacity: .5; cursor: wait; }
+    .help-note { display: flex; gap: 8px; align-items: start; margin-top: 13px; color: var(--muted); font-size: 12px; }
+    .help-note svg { flex: 0 0 auto; width: 14px; height: 14px; color: var(--vermilion); margin-top: 1px; }
+
+    .results { border-top: 1px solid var(--rule); display: none; }
+    .results.show { display: block; }
+    .results-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 20px 26px 14px; }
+    .results-title { font-weight: 800; font-size: 13px; }
+    .results-meta { color: var(--muted); font-size: 12px; }
+    .result-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 26px; border-top: 1px solid #e4ddd1; }
+    .result-row:hover { background: rgba(244,240,232,.7); }
+    .result-row input { accent-color: var(--vermilion); width: 15px; height: 15px; }
+    .resource { min-width: 0; }
+    .resource strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+    .resource span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .tag { border: 1px solid var(--rule); border-radius: 999px; padding: 4px 8px; font-size: 12px; white-space: nowrap; }
+    .tag.direct { color: var(--vermilion-dark); border-color: #dfb3a8; background: #fff5f1; }
+    .tag.group { color: #6e551d; border-color: #decba5; background: #fbf4df; }
+    .results-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 26px; border-top: 1px solid var(--rule); background: rgba(235,228,215,.38); }
+    .selected-count { color: var(--muted); font-size: 12px; }
+    .danger { border: 1px solid #b17b6c; border-radius: 8px; background: transparent; color: var(--vermilion-dark); padding: 10px 13px; font-size: 12px; font-weight: 800; }
+    .danger:hover { background: #fff1ed; }
+
+    .rail-panel { padding: 24px 24px 26px 30px; position: relative; overflow: hidden; }
+    .rail-panel::before { content: ""; position: absolute; left: 45px; top: 90px; bottom: 30px; width: 1px; background: var(--rule); }
+    .rail-panel h2 { margin-bottom: 22px; }
+    .rail-step { position: relative; display: grid; grid-template-columns: 31px minmax(0, 1fr); gap: 15px; padding-bottom: 23px; }
+    .rail-step:last-child { padding-bottom: 0; }
+    .step-mark { width: 31px; height: 31px; display: grid; place-items: center; z-index: 1; border: 1px solid var(--rule); border-radius: 50%; background: var(--paper); color: var(--muted); font-size: 12px; font-weight: 800; }
+    .rail-step.done .step-mark { border-color: var(--green); background: #edf7f2; color: var(--green); }
+    .rail-step.active .step-mark { border-color: var(--vermilion); background: var(--vermilion); color: white; }
+    .rail-step h3 { margin: 3px 0 5px; font-size: 13px; }
+    .rail-step p { margin: 0; color: var(--muted); font-size: 12px; }
+    .security-note { margin-top: 28px; border-top: 1px solid var(--rule); padding-top: 19px; }
+    .security-note h3 { margin-bottom: 7px; font-size: 12px; }
+    .security-note p { margin: 0; color: var(--muted); font-size: 12px; }
+
+    .lower { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+    .lower .panel { box-shadow: none; }
+    .activity { list-style: none; padding: 0 26px 8px; margin: 0; }
+    .activity li { display: grid; grid-template-columns: 8px 1fr auto; gap: 10px; align-items: center; padding: 13px 0; border-top: 1px solid #e4ddd1; font-size: 12px; }
+    .activity-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .activity li.warning .activity-dot { background: var(--amber); }
+    .activity time { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .policy-list { list-style: none; padding: 0 26px 20px; margin: 0; }
+    .policy-list li { display: flex; gap: 10px; padding: 12px 0; border-top: 1px solid #e4ddd1; color: #45463f; font-size: 12px; }
+    .policy-list svg { flex: 0 0 auto; width: 15px; height: 15px; color: var(--vermilion); }
+
+    .toast { position: fixed; right: 24px; bottom: 24px; max-width: 340px; transform: translateY(20px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 9px; padding: 13px 16px; box-shadow: var(--shadow); font-size: 12px; transition: opacity .2s ease, transform .2s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .dialog-backdrop { position: fixed; inset: 0; display: none; place-items: center; padding: 20px; background: rgba(23,25,23,.35); z-index: 5; }
+    .dialog-backdrop.show { display: grid; }
+    .dialog { width: min(430px, 100%); border: 1px solid var(--rule); border-radius: 14px; background: var(--white); padding: 26px; box-shadow: 0 25px 80px rgba(0,0,0,.18); }
+    .dialog h2 { margin-bottom: 9px; }
+    .dialog p { color: var(--muted); font-size: 13px; }
+    .dialog-actions { display: flex; justify-content: end; gap: 10px; margin-top: 22px; }
+    .secondary { border: 1px solid var(--rule); border-radius: 8px; background: transparent; color: var(--ink); padding: 10px 13px; font-size: 12px; font-weight: 700; }
+
+    @media (max-width: 980px) {
+      .topbar, .content { padding-left: 28px; padding-right: 28px; }
+      .work-grid { grid-template-columns: 1fr; }
+      .rail-panel { max-width: none; }
+    }
+    @media (max-width: 640px) {
+      .topbar { height: 58px; padding: 0 18px; }
+      .top-actions .quiet-button { display: none; }
+      .content { padding: 32px 18px 48px; }
+      .intro { display: block; margin-bottom: 28px; }
+      .run-state { margin-top: 18px; }
+      .panel-head, .scan-form, .results-head, .result-row, .results-foot { padding-left: 18px; padding-right: 18px; }
+      .input-row { display: block; }
+      .input-row .primary { width: 100%; margin-top: 9px; }
+      .result-row { grid-template-columns: 22px minmax(0, 1fr); }
+      .result-row .tag { grid-column: 2; justify-self: start; }
+      .results-foot { display: block; }
+      .danger { width: 100%; margin-top: 12px; }
+      .lower { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb"><span>Workspace</span><span>/</span><strong>Offboarding</strong></div>
+        <div class="top-actions"><button class="quiet-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>Help</button><div class="admin-chip"><span class="status-dot"></span>Admin session</div></div>
+      </header>
+
+      <div class="content">
+        <section class="intro">
+          <div><h1>Remove access with confidence.</h1><p>Scan a departing teammate's Workspace footprint, review every direct permission, and make one deliberate change at a time.</p></div>
+          <div class="run-state"><span></span>Dry run is on by default</div>
+        </section>
+
+        <section class="work-grid" aria-label="Offboarding workspace">
+          <div class="panel">
+            <div class="panel-head"><div><h2>Start a review: who is leaving?</h2><p>Enter their Workspace email to find direct access.</p></div><div class="number">01</div></div>
+            <form class="scan-form" id="scan-form">
+              <label class="field-label" for="email">Employee email</label>
+              <input id="email" type="email" placeholder="name@yourcompany.com" autocomplete="email" required>
+              <label class="field-label" for="folder-refs" style="margin-top:18px">Drive folder links or IDs</label>
+              <textarea id="folder-refs" placeholder="Paste one folder link or ID per line"></textarea>
+              <div class="help-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Folder links are used only for this scan. No code changes are needed.</span></div>
+              <div class="input-row"><button class="primary" id="scan-button" type="submit">Scan access</button></div>
+            </form>
+            <div class="results" id="results" aria-live="polite">
+              <div class="results-head"><div><div class="results-title">Review access found</div><div class="results-meta" id="results-meta">0 direct permissions</div></div><span class="tag direct">Direct access</span></div>
+              <div id="result-list"></div>
+              <div class="results-foot"><div class="selected-count" id="selected-count">Select items to remove</div><button class="danger" id="remove-button" type="button">Remove selected access</button></div>
+            </div>
+          </div>
+
+          <aside class="panel rail-panel" aria-label="Offboarding steps">
+            <h2>Access removal, in three marks.</h2>
+            <div class="rail-step active"><div class="step-mark">1</div><div><h3>Scan</h3><p>Find direct Drive and Shared Drive permissions tied to one email.</p></div></div>
+            <div class="rail-step"><div class="step-mark">2</div><div><h3>Review</h3><p>Separate direct access from Groups, domain rules, and public links.</p></div></div>
+            <div class="rail-step"><div class="step-mark">3</div><div><h3>Remove</h3><p>Confirm the exact resources. Every action is written to the audit log.</p></div></div>
+            <div class="security-note"><h3>Built for careful hands</h3><p>Access Desk never deletes content. It changes sharing permissions only, and keeps a record of who approved the change.</p></div>
+          </aside>
+        </section>
+
+        <section class="lower"><div class="panel"><div class="panel-head"><div><h2>Before you remove</h2><p>Three checks that keep offboarding reversible.</p></div></div><ul class="policy-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3 4 7v5c0 4.7 3.4 7.8 8 9 4.6-1.2 8-4.3 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg><span>Transfer ownership before removing a departing user's files.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16v13H4zM8 6V4h8v2"/><path d="M8 10h8M8 14h5"/></svg><span>Group access is managed separately from direct Drive access.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>Public links and domain-wide rules need manual review.</span></li></ul></div></section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div class="dialog-backdrop" id="dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <div class="dialog"><h2 id="dialog-title">Remove selected access?</h2><p id="dialog-copy">This will remove the selected direct permissions. No files will be deleted.</p><div class="dialog-actions"><button class="secondary" id="cancel-button" type="button">Keep access</button><button class="primary" id="confirm-button" type="button">Confirm removal</button></div></div>
+  </div>
+
+  <script>
+    const demoResources = [
+      { name: 'Product / Roadmap 2025', location: 'Shared Drive · Product', type: 'Direct editor', role: 'Editor' },
+      { name: 'Hiring / Interview Loop', location: 'Folder · People Ops', type: 'Direct viewer', role: 'Viewer' },
+      { name: 'Launch planning — Q4', location: 'Shared Drive · Marketing', type: 'Direct editor', role: 'Editor' }
+    ];
+    const form = document.querySelector('#scan-form');
+    const emailInput = document.querySelector('#email');
+    const scanButton = document.querySelector('#scan-button');
+    const results = document.querySelector('#results');
+    const resultList = document.querySelector('#result-list');
+    const resultsMeta = document.querySelector('#results-meta');
+    const selectedCount = document.querySelector('#selected-count');
+    const removeButton = document.querySelector('#remove-button');
+    const toast = document.querySelector('#toast');
+    const backdrop = document.querySelector('#dialog-backdrop');
+    const confirmButton = document.querySelector('#confirm-button');
+    const cancelButton = document.querySelector('#cancel-button');
+
+    function showToast(message) { toast.textContent = message; toast.classList.add('show'); window.clearTimeout(showToast.timer); showToast.timer = window.setTimeout(() => toast.classList.remove('show'), 3600); }
+    function selectedBoxes() { return [...document.querySelectorAll('.resource-check:checked')]; }
+    function updateCount() { const count = selectedBoxes().length; selectedCount.textContent = count ? `${count} permission${count === 1 ? '' : 's'} selected` : 'Select items to remove'; removeButton.disabled = !count; }
+    function renderResults() {
+      resultList.innerHTML = demoResources.map((item, index) => `<label class="result-row"><input class="resource-check" type="checkbox" data-index="${index}" aria-label="Select ${item.name}"><span class="resource"><strong>${item.name}</strong><span>${item.location} · ${item.role}</span></span><span class="tag direct">Direct</span></label>`).join('');
+      resultsMeta.textContent = `${demoResources.length} direct permissions found`;
+      document.querySelectorAll('.resource-check').forEach(box => box.addEventListener('change', updateCount));
+      updateCount(); results.classList.add('show');
+    }
+    form.addEventListener('submit', event => { event.preventDefault(); if (!emailInput.value.trim()) return; scanButton.disabled = true; scanButton.textContent = 'Scanning…'; window.setTimeout(() => { renderResults(); scanButton.disabled = false; scanButton.textContent = 'Scan again'; showToast(`Scan complete for ${emailInput.value.trim()}`); }, 650); });
+    removeButton.addEventListener('click', () => { if (!selectedBoxes().length) return; document.querySelector('#dialog-copy').textContent = `This will remove ${selectedBoxes().length} selected direct permission${selectedBoxes().length === 1 ? '' : 's'} for ${emailInput.value.trim()}. No files will be deleted.`; backdrop.classList.add('show'); confirmButton.focus(); });
+    cancelButton.addEventListener('click', () => backdrop.classList.remove('show'));
+    confirmButton.addEventListener('click', () => { backdrop.classList.remove('show'); showToast('Removal queued for administrator approval.'); document.querySelectorAll('.resource-check:checked').forEach(box => box.checked = false); updateCount(); });
+    backdrop.addEventListener('click', event => { if (event.target === backdrop) backdrop.classList.remove('show'); });
+  </script>
+</body>
+</html>

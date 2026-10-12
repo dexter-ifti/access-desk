@@ -1,0 +1,14 @@
+# Local OAuth credentials and access tokens — never commit these.
+credentials.json
+token.json
+token.backup.json
+
+# Python cache and local tooling state.
+__pycache__/
+.venv/
+.impeccable/
+
+# Local OS/editor files.
+.DS_Store
+.idea/
+.vscode/
