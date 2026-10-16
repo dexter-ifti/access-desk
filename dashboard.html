@@ -117,10 +117,10 @@
     .danger:hover { background: #fff1ed; }
 
     .rail-panel { padding: 24px 24px 26px 30px; position: relative; overflow: hidden; }
-    .rail-panel::before { content: ""; position: absolute; left: 45px; top: 90px; bottom: 30px; width: 1px; background: var(--rule); }
     .rail-panel h2 { margin-bottom: 22px; }
     .rail-step { position: relative; display: grid; grid-template-columns: 31px minmax(0, 1fr); gap: 15px; padding-bottom: 23px; }
     .rail-step:last-child { padding-bottom: 0; }
+    .rail-step:not(.last)::before { content: ""; position: absolute; left: 15px; top: 31px; bottom: 0; width: 1px; background: var(--rule); }
     .step-mark { width: 31px; height: 31px; display: grid; place-items: center; z-index: 1; border: 1px solid var(--rule); border-radius: 50%; background: var(--paper); color: var(--muted); font-size: 12px; font-weight: 800; }
     .rail-step.done .step-mark { border-color: var(--green); background: #edf7f2; color: var(--green); }
     .rail-step.active .step-mark { border-color: var(--vermilion); background: var(--vermilion); color: white; }
@@ -209,7 +209,7 @@
             <h2>Access removal, in three marks.</h2>
             <div class="rail-step active"><div class="step-mark">1</div><div><h3>Scan</h3><p>Find direct Drive and Shared Drive permissions tied to one email.</p></div></div>
             <div class="rail-step"><div class="step-mark">2</div><div><h3>Review</h3><p>Separate direct access from Groups, domain rules, and public links.</p></div></div>
-            <div class="rail-step"><div class="step-mark">3</div><div><h3>Remove</h3><p>Confirm the exact resources. Every action is written to the audit log.</p></div></div>
+            <div class="rail-step last"><div class="step-mark">3</div><div><h3>Remove</h3><p>Confirm the exact resources. Every action is written to the audit log.</p></div></div>
             <div class="security-note"><h3>Built for careful hands</h3><p>Access Desk never deletes content. It changes sharing permissions only, and keeps a record of who approved the change.</p></div>
           </aside>
         </section>
