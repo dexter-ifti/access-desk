@@ -1,6 +1,6 @@
 # Google Workspace Drive Offboarding with Apps Script
 
-> For the deployable dashboard implementation, use [REAL_IMPLEMENTATION.md](./REAL_IMPLEMENTATION.md), [Code.gs](./Code.gs), and [Index.html](./Index.html).
+> For the deployable dashboard implementation, use [DEPLOYMENT.md](./DEPLOYMENT.md), [Code.gs](../apps-script/Code.gs), and [Index.html](../apps-script/Index.html).
 
 This runbook removes a departing user from Google Groups and direct Google Drive folder permissions using Google Apps Script. No local Python setup is required.
 

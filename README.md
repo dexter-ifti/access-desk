@@ -7,7 +7,7 @@ It does not delete files. It also does not automatically change access provided 
 ## What it can do
 
 - Scan folder URLs or folder IDs entered in the dashboard.
-- Scan folders configured in `Code.gs` when no folder is entered.
+- Scan folders configured in `apps-script/Code.gs` when no folder is entered.
 - Optionally scan Shared Drives that the administrator can manage.
 - Find Google Groups containing the target user.
 - Show direct versus inherited permissions.
@@ -16,12 +16,16 @@ It does not delete files. It also does not automatically change access provided 
 
 Personal Gmail addresses can be scanned when they have direct access to a resource. The administrator must have permission to inspect that folder or Shared Drive.
 
-## Files
+## Repository structure
 
-- `Code.gs` — Apps Script backend.
-- `Index.html` — deployable dashboard UI.
-- `dashboard.html` — local preview of the dashboard.
-- `REAL_IMPLEMENTATION.md` — detailed deployment and troubleshooting guide.
+- `apps-script/Code.gs` — Apps Script backend.
+- `apps-script/Index.html` — deployable dashboard UI.
+- `preview/dashboard.html` — local preview of the dashboard.
+- `docs/DEPLOYMENT.md` — detailed deployment and troubleshooting guide.
+- `docs/OFFBOARDING_RUNBOOK.md` — operational offboarding checklist.
+- `docs/PRODUCT.md` — product scope and design notes.
+- `docs/Offboarding_Runbook.pdf` — PDF version of the runbook.
+- `scripts/remove_drive_user_access.py` — legacy local Python utility for targeted Drive permission removal.
 
 ## Configure it for testing
 
@@ -29,8 +33,8 @@ Personal Gmail addresses can be scanned when they have direct access to a resour
 
 1. Go to [script.google.com](https://script.google.com/).
 2. Create a standalone project, for example `Access Desk`.
-3. Replace the default script with the contents of `Code.gs`.
-4. Add an HTML file named `Index` and paste the contents of `Index.html`.
+3. Replace the default script with the contents of `apps-script/Code.gs`.
+4. Add an HTML file named `Index` and paste the contents of `apps-script/Index.html`.
 
 ### 2. Add required services
 
@@ -43,7 +47,7 @@ If Apps Script asks you to enable the related Google Cloud APIs, enable them in 
 
 ### 3. Update the administrator allow-list
 
-In `Code.gs`, replace the example address with the Workspace administrator who will test the app:
+In `apps-script/Code.gs`, replace the example address with the Workspace administrator who will test the app:
 
 ```javascript
 ALLOWED_ADMIN_EMAILS: [
@@ -114,4 +118,4 @@ The Drive API cannot provide one universal list of every item a user can access 
 
 The dashboard reports supported access sources and warnings, but public-link and domain-wide access must be reviewed separately because changing them can affect many users. A full organization-wide inventory may require additional administrator privileges, broader file enumeration, and careful rate-limit handling.
 
-For detailed configuration, deployment, and troubleshooting instructions, see [`REAL_IMPLEMENTATION.md`](REAL_IMPLEMENTATION.md).
+For detailed configuration, deployment, and troubleshooting instructions, see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).

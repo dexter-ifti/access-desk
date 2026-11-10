@@ -2,15 +2,15 @@
 
 The real implementation consists of:
 
-- [Code.gs](./Code.gs): server-side Drive, Shared Drive, Group, authorization, and audit logic.
-- [Index.html](./Index.html): browser dashboard.
+- [Code.gs](../apps-script/Code.gs): server-side Drive, Shared Drive, Group, authorization, and audit logic.
+- [Index.html](../apps-script/Index.html): browser dashboard.
 
 ## 1. Create the Apps Script project
 
 1. Open https://script.google.com/.
 2. Create a new standalone project named `Access Desk`.
-3. Replace the default script with the contents of `Code.gs`.
-4. Add a new HTML file named `Index` and paste the contents of `Index.html`.
+3. Replace the default script with the contents of `apps-script/Code.gs`.
+4. Add a new HTML file named `Index` and paste the contents of `apps-script/Index.html`.
 
 ## 2. Enable Apps Script services
 
@@ -21,7 +21,7 @@ In the Apps Script editor, open **Services** and add:
 
 If Google asks you to enable the corresponding Cloud APIs, enable them in the linked Google Cloud project.
 
-## 3. Configure `Code.gs`
+## 3. Configure `apps-script/Code.gs`
 
 Update these values before deployment:
 
@@ -101,7 +101,7 @@ It does not automatically remove `Anyone with the link`, domain-wide permissions
 
 ## Troubleshooting: `drives.list failed: Invalid Value`
 
-Copy the latest `Code.gs` into Apps Script and deploy a **new version**. The backend now avoids sending an empty page token and reports Shared Drive discovery problems as warnings instead of stopping the entire scan.
+Copy the latest `apps-script/Code.gs` into Apps Script and deploy a **new version**. The backend now avoids sending an empty page token and reports Shared Drive discovery problems as warnings instead of stopping the entire scan.
 
 If you are scanning only configured folders, keep:
 
@@ -126,4 +126,4 @@ https://drive.google.com/drive/u/0/folders/1js2YbIdBZ-4BQiXD8k4uLRYpj3aWaSj7
 1Ixls1p8Rm58GjWvd-Cpg6VGcL2fDv8k9
 ```
 
-When folder references are entered, they are used for that scan and no `Code.gs` change is needed. The backend reads each folder's metadata and automatically detects whether it belongs to a Shared Drive. Leave the field empty only when you want to use the configured fallback folders.
+When folder references are entered, they are used for that scan and no `apps-script/Code.gs` change is needed. The backend reads each folder's metadata and automatically detects whether it belongs to a Shared Drive. Leave the field empty only when you want to use the configured fallback folders.
