@@ -14,13 +14,7 @@ const CONFIG = {
   ],
 
   // Directly shared folders to scan. Add only approved business locations.
-  FOLDERS: [
-    {
-      id: "1js2YbIdBZ-4BQiXD8k4uLRYpj3aWaSj7",
-      name: "Example folder",
-      sharedDrive: false,
-    },
-  ],
+  FOLDERS: [],
 
   // Set true to include every Shared Drive the administrator can manage.
   SCAN_ALL_SHARED_DRIVES: false,
