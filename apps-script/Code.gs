@@ -4,7 +4,7 @@
  * Before deploying:
  * 1. Add Google Drive API and Admin Directory API under Services.
  * 2. Replace ALLOWED_ADMIN_EMAILS with approved Workspace admins.
- * 3. Add the folders or Shared Drives that this tool is allowed to scan.
+ * 3. Optionally configure additional folders or Shared Drives to scan.
  * 4. Deploy as a web app restricted to your Workspace domain.
  */
 
@@ -44,6 +44,7 @@ function getSessionInfo() {
 }
 
 function scanAccess(targetEmail, folderRefs) {
+  const discoveryDeadline = Date.now() + 4 * 60 * 1000;
   requireAdmin_();
   targetEmail = normalizeEmail_(targetEmail);
 
@@ -79,11 +80,57 @@ function scanAccess(targetEmail, folderRefs) {
 
   scanGroups_(targetEmail, result);
 
-  if (!CONFIG.FOLDERS.length && !CONFIG.SCAN_ALL_SHARED_DRIVES) {
-    result.warnings.push("No Drive folders or Shared Drives are configured for scanning.");
+  if (!requestedRefs.length) {
+    discoverMyDriveFolders_(targetEmail, result, discoveryDeadline);
   }
 
   return result;
+}
+
+function discoverMyDriveFolders_(targetEmail, result, deadline) {
+  try {
+    const companyDomain = normalizeEmail_(Session.getEffectiveUser().getEmail()).split("@")[1];
+    const scanned = new Set(CONFIG.FOLDERS.map(folder => folder.id));
+    let pageToken;
+    do {
+      if (Date.now() >= deadline) {
+        result.warnings.push("My Drive discovery reached its time limit. Results are partial.");
+        return;
+      }
+      const options = {
+        corpora: "user",
+        spaces: "drive",
+        includeItemsFromAllDrives: false,
+        q: "trashed = false and mimeType = 'application/vnd.google-apps.folder'",
+        fields: "nextPageToken,incompleteSearch,files(id,name,driveId,owners(emailAddress))",
+        pageSize: 100,
+      };
+      if (pageToken) options.pageToken = pageToken;
+      const response = Drive.Files.list(options);
+      if (response.incompleteSearch) {
+        const warning = "Google Drive returned an incomplete folder list. Results are partial.";
+        if (!result.warnings.includes(warning)) result.warnings.push(warning);
+      }
+      for (const folder of response.files || []) {
+        if (folder.driveId || scanned.has(folder.id)) continue;
+        const companyOwned = (folder.owners || []).some(owner =>
+          String(owner.emailAddress || "").toLowerCase().endsWith("@" + companyDomain)
+        );
+        if (!companyOwned) continue;
+        scanned.add(folder.id);
+        if (!scanDriveResource_(folder.id, folder.name, false, targetEmail, result, {
+          location: "My Drive",
+          deadline: deadline,
+        })) {
+          result.warnings.push("My Drive discovery reached its time limit. Results are partial.");
+          return;
+        }
+      }
+      pageToken = response.nextPageToken;
+    } while (pageToken);
+  } catch (error) {
+    result.warnings.push(`My Drive discovery did not finish: ${error.message || error}`);
+  }
 }
 
 function scanFolderReference_(reference, targetEmail, result) {
@@ -170,10 +217,11 @@ function removeAccess(payload) {
   return { targetEmail: targetEmail, outcomes: outcomes };
 }
 
-function scanDriveResource_(resourceId, resourceName, sharedDrive, targetEmail, result) {
+function scanDriveResource_(resourceId, resourceName, sharedDrive, targetEmail, result, discovery) {
   try {
     let pageToken;
     do {
+      if (discovery && Date.now() >= discovery.deadline) return false;
       const options = {
         supportsAllDrives: true,
         fields: "permissions(id,type,emailAddress,displayName,role,permissionDetails),nextPageToken",
@@ -184,8 +232,9 @@ function scanDriveResource_(resourceId, resourceName, sharedDrive, targetEmail, 
 
       const response = Drive.Permissions.list(resourceId, options);
       (response.permissions || []).forEach(permission => {
-        const email = normalizeEmail_(permission.emailAddress || "");
-        if (permission.type !== "user" || email !== targetEmail) return;
+        if (permission.type !== "user" ||
+            String(permission.emailAddress || "").trim().toLowerCase() !== targetEmail) return;
+        if (discovery && permission.role === "owner") return;
 
         const inherited = (permission.permissionDetails || []).some(detail => detail.inherited);
         result.direct.push({
@@ -194,7 +243,7 @@ function scanDriveResource_(resourceId, resourceName, sharedDrive, targetEmail, 
           resourceId: resourceId,
           permissionId: permission.id,
           name: resourceName,
-          location: sharedDrive ? "Shared Drive" : "Configured folder",
+          location: discovery ? discovery.location : sharedDrive ? "Shared Drive" : "Configured folder",
           role: permission.role,
           email: permission.emailAddress,
           sharedDrive: sharedDrive,
@@ -207,6 +256,7 @@ function scanDriveResource_(resourceId, resourceName, sharedDrive, targetEmail, 
   } catch (error) {
     result.warnings.push(`Could not scan ${resourceName}: ${error.message || error}`);
   }
+  return true;
 }
 
 function scanGroups_(targetEmail, result) {

@@ -93,7 +93,7 @@ The script never deletes Drive files. It removes only selected direct permission
 
 The tool scans:
 
-- Folders configured in `CONFIG.FOLDERS`
+- Company-owned My Drive folders that the deployment account can find and inspect, plus folders configured in `CONFIG.FOLDERS`, during an email-only scan
 - All Shared Drives when `SCAN_ALL_SHARED_DRIVES` is enabled
 - Google Groups containing the target user
 
@@ -119,11 +119,13 @@ Set `SCAN_ALL_SHARED_DRIVES: true` only when the executing administrator has the
 
 ## 8. Scan folders from the dashboard
 
-The dashboard accepts one or more folder URLs or IDs directly. Paste one resource per line into **Drive folder links or IDs**.
+Enter an email and select **Scan access** to discover My Drive folders automatically. The deployment account supplies the Drive visibility, and discovery checks folders owned by accounts in its email domain. Folders hidden from that account are outside the scan. If Drive returns incomplete data or the discovery time limit is reached, the dashboard shows a warning with the results collected so far.
+
+For a targeted scan, open **Scan specific folders instead** and paste one folder URL or ID per line.
 
 ```text
 https://drive.google.com/drive/u/0/folders/1js2YbIdBZ-4BQiXD8k4uLRYpj3aWaSj7
 1Ixls1p8Rm58GjWvd-Cpg6VGcL2fDv8k9
 ```
 
-When folder references are entered, they are used for that scan and no `apps-script/Code.gs` change is needed. The backend reads each folder's metadata and automatically detects whether it belongs to a Shared Drive. Leave the field empty only when you want to use the configured fallback folders.
+When folder references are entered, they are used for that scan and no `apps-script/Code.gs` change is needed. The backend reads each folder's metadata and automatically detects whether it belongs to a Shared Drive. Close the optional control or clear its contents to return to automatic discovery.

@@ -1,13 +1,13 @@
 # Access Desk
 
-Access Desk is a Google Apps Script dashboard for Workspace offboarding. An approved administrator enters a user's email address, scans selected Drive folders or Shared Drives, reviews direct permissions and Google Group memberships, and removes only the access items they explicitly approve.
+Access Desk is a Google Apps Script dashboard for Workspace offboarding. An approved administrator enters a user's email address, scans automatically discovered or selected Drive folders and configured Shared Drives, reviews direct permissions and Google Group memberships, and removes only the access items they explicitly approve.
 
 It does not delete files. It also does not automatically change access provided through domain sharing, public links, or a Group unless the administrator selects the relevant supported action.
 
 ## What it can do
 
-- Scan folder URLs or folder IDs entered in the dashboard.
-- Scan folders configured in `apps-script/Code.gs` when no folder is entered.
+- Discover company-owned My Drive folders visible to the deployment account from an email-only scan.
+- Scan configured folders alongside discovery, or open **Scan specific folders instead** to enter folder URLs or IDs.
 - Optionally scan Shared Drives that the administrator can manage.
 - Find Google Groups containing the target user.
 - Show direct versus inherited permissions.
@@ -59,19 +59,7 @@ Only these addresses can open the dashboard and run scans.
 
 ### 4. Choose a scan scope
 
-For the simplest test, leave `SCAN_ALL_SHARED_DRIVES` set to `false` and enter a folder URL or folder ID directly in the dashboard.
-
-Alternatively, configure approved fallback folders:
-
-```javascript
-FOLDERS: [
-  {
-    id: "YOUR_FOLDER_ID",
-    name: "Test folder",
-    sharedDrive: false,
-  },
-],
-```
+Email-only scans discover regular My Drive folders visible to the deployment account whose owner's email domain matches that account's domain. Configured folders in `FOLDERS` are checked as well. Use **Scan specific folders instead** for an individual folder outside automatic discovery.
 
 For a Shared Drive resource, set `sharedDrive: true`. Only enable this after a controlled test:
 
@@ -93,12 +81,12 @@ Do not make the app public. Do not put passwords, API keys, OAuth tokens, or ser
 
 Use a test user and a test folder first.
 
-1. Share the test folder with the test email.
+1. Create a regular My Drive test folder under the deployment account and share it directly with the test email.
 2. Open the deployed Access Desk URL as the allowed administrator.
 3. Enter the test email address.
-4. Paste the test folder URL or ID, one resource per line.
+4. Keep **Scan specific folders instead** closed.
 5. Click **Scan access**.
-6. Confirm the direct permission and any Group memberships shown.
+6. Confirm the test folder appears with the **My Drive** label and the expected permission.
 7. Select only the test permission.
 8. Confirm the removal.
 9. Verify the test user can no longer access that direct share.
